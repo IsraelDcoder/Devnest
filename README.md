@@ -25,11 +25,10 @@ Here’s a clean, professional **README.md** draft for your app **DevNest** 👇
 
 | Layer        | Technology                                         |
 | ------------ | -------------------------------------------------- |
-| **Frontend** | HTML, CSS, JavaScript (or React/Vue if applicable) |
-| **Backend**  | Node.js / Express / Python (FastAPI or Django)     |
-| **Database** | MongoDB / PostgreSQL                               |
-| **Auth**     | JWT / OAuth2                                       |
-| **Hosting**  | Vercel / Render / AWS (depending on deployment)    |
+| **Frontend** | HTML, CSS, JavaScript 
+| **Backend**  |  Python(flask)      |
+| **Database** | PostgreSQL                               |
+| **Auth**     | JWT                                        |
 
 ---
 
