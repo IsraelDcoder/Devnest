@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Study Assistant - DevNest.ai{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">
+                <i class="fas fa-book me-2"></i>AI Study Assistant
+            </h2>
+            <p class="text-muted">Upload your study materials and get AI-powered summaries, flashcards, and insights</p>
+        </div>
+    </div>
+    
+    <!-- Upload Form -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Create New Study Session</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.title.label(class="form-label") }}
+                            {{ form.title(class="form-control") }}
+                            {% if form.title.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.title.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.file.label(class="form-label") }}
+                            {{ form.file(class="form-control") }}
+                            <div class="form-text">
+                                Supported formats: PDF, TXT, DOCX
+                            </div>
+                            {% if form.file.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.file.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.youtube_url.label(class="form-label") }}
+                            {{ form.youtube_url(class="form-control", placeholder="https://www.youtube.com/watch?v=...") }}
+                            <div class="form-text">
+                                Optional: Add a YouTube video link for additional context
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-magic me-2"></i>Create Study Session
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">Study Progress</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <div class="progress mb-3" style="height: 20px;">
+                            <div class="progress-bar" role="progressbar" style="width: 0%">0%</div>
+                        </div>
+                        <h4 class="text-primary">0 XP</h4>
+                        <p class="text-muted">Total XP Earned</p>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6>Study Stats</h6>
+                        <ul class="list-unstyled">
+                            <li>Sessions: {{ study_sessions|length }}</li>
+                            <li>Total Files: {{ study_sessions|length }}</li>
+                            <li>Avg Progress: 0%</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Study Sessions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Your Study Sessions</h5>
+                </div>
+                <div class="card-body">
+                    {% if study_sessions %}
+                        <div class="row">
+                            {% for session in study_sessions %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-left-primary">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ session.title }}</h6>
+                                        <p class="text-muted">{{ session.created_at.strftime('%b %d, %Y') }}</p>
+                                        
+                                        <div class="progress mb-2" style="height: 8px;">
+                                            <div class="progress-bar" role="progressbar" style="width: {{ session.progress }}%"></div>
+                                        </div>
+                                        <small class="text-muted">{{ session.progress }}% Complete</small>
+                                        
+                                        <div class="mt-3">
+                                            <button class="btn btn-sm btn-primary" onclick="viewSession({{ session.id }})">
+                                                <i class="fas fa-eye me-1"></i>View
+                                            </button>
+                                            {% if session.ai_notes %}
+                                            <button class="btn btn-sm btn-info" onclick="viewNotes({{ session.id }})">
+                                                <i class="fas fa-sticky-note me-1"></i>AI Notes
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                            <h4>No Study Sessions Yet</h4>
+                            <p class="text-muted">Upload your first study material to get started with AI-powered learning.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Study Features -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">AI Study Features</h5>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-brain fa-2x mb-2"></i>
+                                <h6>Smart Summaries</h6>
+                                <p class="small">Get concise summaries of your study materials</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-layer-group fa-2x mb-2"></i>
+                                <h6>Flashcards</h6>
+                                <p class="small">Auto-generated flashcards for better retention</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-question-circle fa-2x mb-2"></i>
+                                <h6>Key Questions</h6>
+                                <p class="small">Practice questions based on your content</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-chart-line fa-2x mb-2"></i>
+                                <h6>Progress Tracking</h6>
+                                <p class="small">Monitor your learning progress and earn XP</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Study Session Modal -->
+<div class="modal fade" id="sessionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sessionModalTitle">Study Session</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="sessionModalBody">
+                <!-- Session content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function viewSession(sessionId) {
+    const modal = new bootstrap.Modal(document.getElementById('sessionModal'));
+    document.getElementById('sessionModalTitle').textContent = 'Study Session Details';
+    document.getElementById('sessionModalBody').innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading session details...</p>
+        </div>
+    `;
+    modal.show();
+    
+    // In a real app, fetch session details from API
+    setTimeout(() => {
+        document.getElementById('sessionModalBody').innerHTML = `
+            <h6>Session Information</h6>
+            <p>Session ID: ${sessionId}</p>
+            <p>This would contain the actual study session content, including any uploaded files, AI-generated summaries, flashcards, and progress tracking.</p>
+        `;
+    }, 1000);
+}
+
+function viewNotes(sessionId) {
+    const modal = new bootstrap.Modal(document.getElementById('sessionModal'));
+    document.getElementById('sessionModalTitle').textContent = 'AI Generated Notes';
+    document.getElementById('sessionModalBody').innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading AI notes...</p>
+        </div>
+    `;
+    modal.show();
+    
+    // In a real app, fetch AI notes from API
+    setTimeout(() => {
+        document.getElementById('sessionModalBody').innerHTML = `
+            <h6>AI Generated Notes</h6>
+            <div class="alert alert-info">
+                <h6>Key Concepts</h6>
+                <p>AI-generated key concepts would appear here based on the uploaded content.</p>
+            </div>
+            <div class="alert alert-success">
+                <h6>Important Definitions</h6>
+                <p>AI-generated definitions would appear here.</p>
+            </div>
+            <div class="alert alert-warning">
+                <h6>Study Questions</h6>
+                <p>AI-generated study questions would appear here.</p>
+            </div>
+        `;
+    }, 1000);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,433 @@
+{% extends "base.html" %}
+
+{% block title %}Job Assistant - DevNest.ai{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">
+                <i class="fas fa-briefcase me-2"></i>Job Assistant
+            </h2>
+            <p class="text-muted">Track your job applications, build your resume, and prepare for interviews with AI assistance</p>
+        </div>
+    </div>
+    
+    <!-- Job Tracker -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Job Application Tracker</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Add Job Form -->
+                    <form method="POST" class="mb-4">
+                        {{ job_form.hidden_tag() }}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ job_form.company.label(class="form-label") }}
+                                    {{ job_form.company(class="form-control") }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ job_form.title.label(class="form-label") }}
+                                    {{ job_form.title(class="form-control") }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ job_form.status.label(class="form-label") }}
+                                    {{ job_form.status(class="form-select") }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ job_form.deadline.label(class="form-label") }}
+                                    {{ job_form.deadline(class="form-control") }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ job_form.notes.label(class="form-label") }}
+                            {{ job_form.notes(class="form-control", rows="3") }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add Job Application
+                        </button>
+                    </form>
+                    
+                    <!-- Job Applications List -->
+                    {% if user_jobs %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Position</th>
+                                        <th>Status</th>
+                                        <th>Deadline</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for job in user_jobs %}
+                                    <tr>
+                                        <td>{{ job.company }}</td>
+                                        <td>{{ job.title }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if job.status == 'offer' else 'warning' if job.status == 'interview' else 'danger' if job.status == 'rejected' else 'secondary' }}">
+                                                {{ job.status.title() }}
+                                            </span>
+                                        </td>
+                                        <td>{{ job.deadline.strftime('%b %d, %Y') if job.deadline else 'N/A' }}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="viewJob({{ job.id }})">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="prepareInterview('{{ job.title }}', '{{ job.company }}')">
+                                                <i class="fas fa-microphone"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                            <h5>No Job Applications Yet</h5>
+                            <p class="text-muted">Start tracking your job applications to stay organized!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">Application Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary">{{ user_jobs|length }}</h4>
+                            <small class="text-muted">Total Applications</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">{{ user_jobs|selectattr('status', 'equalto', 'interview')|list|length }}</h4>
+                            <small class="text-muted">Interviews</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">AI Job Tools</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="openResumeBuilder()">
+                            <i class="fas fa-file-alt me-2"></i>Resume Builder
+                        </button>
+                        <button class="btn btn-outline-info" onclick="openResumeAnalyzer()">
+                            <i class="fas fa-search me-2"></i>Resume Analysis
+                        </button>
+                        <button class="btn btn-outline-success" onclick="openInterviewPrep()">
+                            <i class="fas fa-microphone me-2"></i>Interview Prep
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Job Search Features -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">AI-Powered Job Features</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <i class="fas fa-file-contract fa-2x mb-2"></i>
+                                <h6>Resume Builder</h6>
+                                <p class="small">Create professional resumes with AI suggestions</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <i class="fas fa-search fa-2x mb-2"></i>
+                                <h6>Resume Analysis</h6>
+                                <p class="small">Get AI feedback on your resume</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <i class="fas fa-comments fa-2x mb-2"></i>
+                                <h6>Interview Practice</h6>
+                                <p class="small">Practice interviews with AI-generated questions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resume Builder Modal -->
+<div class="modal fade" id="resumeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="resumeModalTitle">Resume Builder</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="resumeModalBody">
+                <!-- Resume builder content -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Save Resume</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resume Analysis Modal -->
+<div class="modal fade" id="analysisModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Resume Analysis</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Paste your resume text here:</label>
+                    <textarea class="form-control" id="resumeText" rows="10" placeholder="Paste your resume content here..."></textarea>
+                </div>
+                <div id="analysisResult"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="analyzeResume()">Analyze Resume</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interview Prep Modal -->
+<div class="modal fade" id="interviewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Interview Preparation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="interviewModalBody">
+                <!-- Interview prep content -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function viewJob(jobId) {
+    alert('Viewing job details for job ID: ' + jobId);
+    // In a real app, this would show detailed job information
+}
+
+function openResumeBuilder() {
+    const modal = new bootstrap.Modal(document.getElementById('resumeModal'));
+    document.getElementById('resumeModalTitle').textContent = 'AI Resume Builder';
+    document.getElementById('resumeModalBody').innerHTML = `
+        <div class="alert alert-info">
+            <h6>Resume Builder</h6>
+            <p>This feature would provide a form-based resume builder with AI suggestions for content and formatting.</p>
+        </div>
+        <form>
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" placeholder="Enter your full name">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Professional Summary</label>
+                <textarea class="form-control" rows="3" placeholder="AI will suggest content based on your role..."></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Experience</label>
+                <textarea class="form-control" rows="5" placeholder="List your work experience..."></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Skills</label>
+                <input type="text" class="form-control" placeholder="List your technical skills...">
+            </div>
+        </form>
+    `;
+    modal.show();
+}
+
+function openResumeAnalyzer() {
+    const modal = new bootstrap.Modal(document.getElementById('analysisModal'));
+    modal.show();
+}
+
+function analyzeResume() {
+    const resumeText = document.getElementById('resumeText').value;
+    const resultDiv = document.getElementById('analysisResult');
+    
+    if (!resumeText.trim()) {
+        resultDiv.innerHTML = '<div class="alert alert-warning">Please paste your resume text first.</div>';
+        return;
+    }
+    
+    resultDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-primary" role="status"></div><p class="mt-2">Analyzing your resume...</p></div>';
+    
+    // Call the resume analysis API
+    fetch('/api/resume-analysis', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            resume_text: resumeText
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            resultDiv.innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+        } else {
+            resultDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <h6>Analysis Complete!</h6>
+                    <p><strong>Overall Rating:</strong> ${data.rating || 'N/A'}/10</p>
+                </div>
+                <div class="card mb-3">
+                    <div class="card-header">Strengths</div>
+                    <div class="card-body">${data.strengths || 'Analysis not available'}</div>
+                </div>
+                <div class="card mb-3">
+                    <div class="card-header">Areas for Improvement</div>
+                    <div class="card-body">${data.improvements || 'Analysis not available'}</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Suggestions</div>
+                    <div class="card-body">${data.suggestions || 'Analysis not available'}</div>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        resultDiv.innerHTML = '<div class="alert alert-danger">Error analyzing resume. Please try again.</div>';
+    });
+}
+
+function openInterviewPrep() {
+    const modal = new bootstrap.Modal(document.getElementById('interviewModal'));
+    document.getElementById('interviewModalBody').innerHTML = `
+        <div class="mb-3">
+            <label class="form-label">Job Title</label>
+            <input type="text" class="form-control" id="jobTitle" placeholder="e.g., Software Engineer">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Company (optional)</label>
+            <input type="text" class="form-control" id="company" placeholder="e.g., Google">
+        </div>
+        <button class="btn btn-primary" onclick="generateInterviewQuestions()">Generate Interview Questions</button>
+        <div id="interviewQuestions" class="mt-3"></div>
+    `;
+    modal.show();
+}
+
+function prepareInterview(jobTitle, company) {
+    openInterviewPrep();
+    setTimeout(() => {
+        document.getElementById('jobTitle').value = jobTitle;
+        document.getElementById('company').value = company;
+    }, 100);
+}
+
+function generateInterviewQuestions() {
+    const jobTitle = document.getElementById('jobTitle').value;
+    const company = document.getElementById('company').value;
+    const questionsDiv = document.getElementById('interviewQuestions');
+    
+    if (!jobTitle.trim()) {
+        questionsDiv.innerHTML = '<div class="alert alert-warning">Please enter a job title first.</div>';
+        return;
+    }
+    
+    questionsDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-primary" role="status"></div><p class="mt-2">Generating interview questions...</p></div>';
+    
+    // Call the interview prep API
+    fetch('/api/interview-prep', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            job_title: jobTitle,
+            company: company
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            questionsDiv.innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+        } else {
+            let html = '<div class="alert alert-success">Interview questions generated successfully!</div>';
+            
+            if (data.technical) {
+                html += '<div class="card mb-3"><div class="card-header">Technical Questions</div><div class="card-body">';
+                data.technical.forEach(q => html += `<p>• ${q}</p>`);
+                html += '</div></div>';
+            }
+            
+            if (data.behavioral) {
+                html += '<div class="card mb-3"><div class="card-header">Behavioral Questions</div><div class="card-body">';
+                data.behavioral.forEach(q => html += `<p>• ${q}</p>`);
+                html += '</div></div>';
+            }
+            
+            if (data.company) {
+                html += '<div class="card mb-3"><div class="card-header">Company-Specific Questions</div><div class="card-body">';
+                data.company.forEach(q => html += `<p>• ${q}</p>`);
+                html += '</div></div>';
+            }
+            
+            if (data.general) {
+                html += '<div class="card"><div class="card-header">General Questions</div><div class="card-body">';
+                data.general.forEach(q => html += `<p>• ${q}</p>`);
+                html += '</div></div>';
+            }
+            
+            questionsDiv.innerHTML = html;
+        }
+    })
+    .catch(error => {
+        questionsDiv.innerHTML = '<div class="alert alert-danger">Error generating questions. Please try again.</div>';
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,516 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - DevNest.ai{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-card {
+        background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+    
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    
+    .stat-card {
+        background: linear-gradient(135deg, #6f42c1 0%, #e91e63 100%);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        animation: pulse 3s infinite;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(111, 66, 193, 0.3);
+    }
+    
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    
+    .stat-label {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .quick-action-btn {
+        background: linear-gradient(135deg, #6f42c1 0%, #e91e63 100%);
+        border: none;
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 15px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin-bottom: 1rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .quick-action-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+    
+    .quick-action-btn:hover::before {
+        left: 100%;
+    }
+    
+    .quick-action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(111, 66, 193, 0.4);
+        color: white;
+    }
+    
+    .dashboard-header {
+        background: linear-gradient(135deg, #6f42c1 0%, #e91e63 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .dashboard-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+    
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.7; }
+        50% { transform: scale(1.1); opacity: 1; }
+    }
+    
+    .project-table {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .project-table th {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+        padding: 1rem;
+        border: none;
+    }
+    
+    .project-table td {
+        padding: 1rem;
+        border: none;
+        border-bottom: 1px solid #f8f9fa;
+        vertical-align: middle;
+    }
+    
+    .project-table tbody tr:hover {
+        background: #f8f9fa;
+        transform: scale(1.01);
+        transition: all 0.3s ease;
+    }
+    
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .welcome-message {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .welcome-message::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .animated-icon {
+        animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+        40% { transform: translateY(-10px); }
+        60% { transform: translateY(-5px); }
+    }
+    
+    .nav-enhanced {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 1rem 0;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+    }
+    
+    .nav-enhanced .nav-link {
+        color: white;
+        font-weight: 500;
+        padding: 0.75rem 1.5rem;
+        margin: 0 0.5rem;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .nav-enhanced .nav-link:hover {
+        background: rgba(255,255,255,0.2);
+        transform: translateY(-2px);
+        color: white;
+    }
+    
+    .nav-enhanced .nav-link.active {
+        background: rgba(255,255,255,0.3);
+        color: white;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Enhanced Navigation -->
+    <nav class="nav-enhanced">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex">
+                    <a class="nav-link active" href="{{ url_for('dashboard') }}">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                    <a class="nav-link" href="{{ url_for('marketplace') }}">
+                        <i class="fas fa-store me-2"></i>Marketplace
+                    </a>
+                    <a class="nav-link" href="{{ url_for('assistant') }}">
+                        <i class="fas fa-robot me-2"></i>AI Assistant
+                    </a>
+                    <a class="nav-link" href="{{ url_for('study') }}">
+                        <i class="fas fa-book me-2"></i>Study Hub
+                    </a>
+                    <a class="nav-link" href="{{ url_for('jobs') }}">
+                        <i class="fas fa-briefcase me-2"></i>Career Tracker
+                    </a>
+                    <a class="nav-link" href="{{ url_for('messages') }}">
+                        <i class="fas fa-comments me-2"></i>Messages
+                    </a>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="text-white me-3">
+                        <i class="fas fa-crown me-1"></i>{{ current_user.subscription_tier|title }}
+                    </span>
+                    <a href="{{ url_for('subscription') }}" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-gem me-1"></i>Upgrade
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome Message -->
+    <div class="welcome-message">
+        <div class="position-relative">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="fas fa-rocket animated-icon me-3"></i>
+                Welcome back, {{ current_user.fullname or current_user.username }}!
+            </h1>
+            <p class="lead mb-0">Ready to accelerate your journey? Let's build something amazing together.</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row">
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="position-relative">
+                    <div class="stat-number">{{ total_projects or 0 }}</div>
+                    <div class="stat-label">Projects</div>
+                    <i class="fas fa-code position-absolute" style="top: 20px; right: 20px; font-size: 2rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="position-relative">
+                    <div class="stat-number">{{ total_study_sessions or 0 }}</div>
+                    <div class="stat-label">Study Sessions</div>
+                    <i class="fas fa-graduation-cap position-absolute" style="top: 20px; right: 20px; font-size: 2rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="position-relative">
+                    <div class="stat-number">{{ total_jobs or 0 }}</div>
+                    <div class="stat-label">Jobs Tracked</div>
+                    <i class="fas fa-briefcase position-absolute" style="top: 20px; right: 20px; font-size: 2rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="position-relative">
+                    <div class="stat-number">{{ current_user.xp_points or 0 }}</div>
+                    <div class="stat-label">XP Points</div>
+                    <i class="fas fa-star position-absolute" style="top: 20px; right: 20px; font-size: 2rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Projects -->
+        <div class="col-md-8">
+            <div class="dashboard-card">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="fas fa-project-diagram me-2 text-primary"></i>Recent Projects
+                        </h5>
+                        <a href="{{ url_for('upload') }}" class="btn btn-primary">
+
+                            <i class="fas fa-plus me-1"></i>New Project
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if recent_projects %}
+                        <div class="table-responsive">
+                            <table class="table project-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Created</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for project in recent_projects %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-sm bg-primary rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                    <i class="fas fa-code text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0">{{ project.title }}</h6>
+                                                    <small class="text-muted">{{ project.description[:50] }}...</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="text-muted">{{ project.created_at.strftime('%b %d, %Y') }}</span>
+                                        </td>
+                                        <td>
+                                            {% if project.is_active %}
+                                                <span class="status-badge bg-success text-white">Active</span>
+                                            {% else %}
+                                                <span class="status-badge bg-secondary text-white">Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="#" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye me-1"></i>View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No projects yet</h5>
+                            <p class="text-muted">Start your journey by uploading your first project!</p>
+                            <a href="{{ url_for('upload') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Upload Project
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-md-4">
+            <div class="dashboard-card">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-3">
+                        <a href="{{ url_for('assistant') }}" class="quick-action-btn d-flex align-items-center justify-content-between">
+                            <div>
+                                <i class="fas fa-robot me-2"></i>
+                                <span>AI Assistant</span>
+                            </div>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="{{ url_for('study') }}" class="quick-action-btn d-flex align-items-center justify-content-between">
+                            <div>
+                                <i class="fas fa-book me-2"></i>
+                                <span>Study Session</span>
+                            </div>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="{{ url_for('jobs') }}" class="quick-action-btn d-flex align-items-center justify-content-between">
+                            <div>
+                                <i class="fas fa-briefcase me-2"></i>
+                                <span>Job Tracker</span>
+                            </div>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="{{ url_for('messages') }}" class="quick-action-btn d-flex align-items-center justify-content-between">
+                            <div>
+                                <i class="fas fa-comments me-2"></i>
+                                <span>Messages</span>
+                            </div>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Card -->
+            <div class="dashboard-card">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-chart-line me-2 text-success"></i>Your Progress
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="progress-item mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-medium">Profile Completion</span>
+                            <span class="text-muted">75%</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-gradient" role="progressbar" style="width: 75%; background: linear-gradient(90deg, #6f42c1, #e91e63);"></div>
+                        </div>
+                    </div>
+                    <div class="progress-item mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-medium">Learning Streak</span>
+                            <span class="text-muted">12 days</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-gradient" role="progressbar" style="width: 60%; background: linear-gradient(90deg, #28a745, #20c997);"></div>
+                        </div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-medium">Monthly Goal</span>
+                            <span class="text-muted">8/10</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-gradient" role="progressbar" style="width: 80%; background: linear-gradient(90deg, #fd7e14, #ffc107);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add some interactive animations
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate stat cards on load
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            setTimeout(() => {
+                card.style.animation = 'fadeInUp 0.6s ease-out';
+            }, index * 100);
+        });
+        
+        // Add hover effects for table rows
+        const tableRows = document.querySelectorAll('.project-table tbody tr');
+        tableRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateX(5px)';
+            });
+            row.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateX(0)';
+            });
+        });
+    });
+    
+    // CSS animation keyframes
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

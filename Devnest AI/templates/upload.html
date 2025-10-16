@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Project - DevNest.ai{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-upload me-2"></i>Upload Your AI Tool
+                    </h5>
+                    <small>Share your work with the DevNest community</small>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.title.label(class="form-label") }}
+                            {{ form.title(class="form-control") }}
+                            {% if form.title.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.title.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.description.label(class="form-label") }}
+                            {{ form.description(class="form-control", rows="5") }}
+                            {% if form.description.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.description.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.tags.label(class="form-label") }}
+                            {{ form.tags(class="form-control", placeholder="e.g., ai, python, web-development") }}
+                            <div class="form-text">Separate tags with commas</div>
+                            {% if form.tags.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.tags.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.price.label(class="form-label") }}
+                                    <div class="input-group">
+                                        <span class="input-group-text">₦</span>
+                                        {{ form.price(class="form-control", id="priceInput") }}
+                                    </div>
+                                    {% if form.price.errors %}
+                                        <div class="text-danger mt-1">
+                                            {% for error in form.price.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">&nbsp;</label>
+                                    <div class="form-check">
+                                        {{ form.is_free(class="form-check-input", id="isFreeCheck") }}
+                                        {{ form.is_free.label(class="form-check-label", for="isFreeCheck") }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.file.label(class="form-label") }}
+                            {{ form.file(class="form-control") }}
+                            <div class="form-text">
+                                Supported formats: .zip, .tar, .gz, .py, .js, .html, .css
+                            </div>
+                            {% if form.file.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.file.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-cloud-upload-alt me-2"></i>Upload Project
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upload Guidelines -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">Upload Guidelines</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Ensure your project is original and functional</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Include clear documentation and usage instructions</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Use descriptive titles and detailed descriptions</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Tag appropriately for better discoverability</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Test your project before uploading</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">Pricing Tips</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-lightbulb text-warning me-2"></i>Consider offering free versions to build reputation</li>
+                        <li class="mb-2"><i class="fas fa-lightbulb text-warning me-2"></i>Research similar projects for competitive pricing</li>
+                        <li class="mb-2"><i class="fas fa-lightbulb text-warning me-2"></i>Complex AI tools can command higher prices</li>
+                        <li class="mb-2"><i class="fas fa-lightbulb text-warning me-2"></i>Templates and starter kits are often priced lower</li>
+                        <li class="mb-2"><i class="fas fa-lightbulb text-warning me-2"></i>Consider your target audience's budget</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const isFreeCheck = document.getElementById('isFreeCheck');
+    const priceInput = document.getElementById('priceInput');
+    
+    // Handle free checkbox
+    isFreeCheck.addEventListener('change', function() {
+        if (this.checked) {
+            priceInput.value = '0';
+            priceInput.disabled = true;
+        } else {
+            priceInput.disabled = false;
+            priceInput.focus();
+        }
+    });
+    
+    // Initialize state
+    if (isFreeCheck.checked) {
+        priceInput.disabled = true;
+    }
+});
+</script>
+{% endblock %}

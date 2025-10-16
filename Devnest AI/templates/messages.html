@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Messages - DevNest.ai{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Conversations</h5>
+                    {% if unread_count > 0 %}
+                    <span class="badge bg-danger">{{ unread_count }} unread</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if conversations %}
+                        {% for conversation in conversations %}
+                        <div class="conversation-item mb-3 p-2 border rounded">
+                            <div class="d-flex justify-content-between">
+                                <strong>{{ conversation.other_user.fullname }}</strong>
+                                {% if conversation.unread_count > 0 %}
+                                <span class="badge bg-primary">{{ conversation.unread_count }}</span>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">@{{ conversation.other_user.username }}</small>
+                            {% if conversation.last_message %}
+                            <p class="mb-1">{{ conversation.last_message.content[:50] }}...</p>
+                            <small class="text-muted">{{ conversation.last_activity }}</small>
+                            {% endif %}
+                            <a href="{{ url_for('conversation_detail', conversation_id=conversation.id) }}" 
+                               class="btn btn-sm btn-outline-primary mt-1">Open</a>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No conversations yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Start New Conversation</h5>
+                </div>
+                <div class="card-body">
+                    <form id="newMessageForm">
+                        <div class="mb-3">
+                            <label for="recipientEmail" class="form-label">Recipient Email</label>
+                            <input type="email" class="form-control" id="recipientEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="messageContent" class="form-label">Message</label>
+                            <textarea class="form-control" id="messageContent" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('newMessageForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('recipientEmail').value;
+    const content = document.getElementById('messageContent').value;
+    
+    // For demo purposes, we'll just show an alert
+    // In a real implementation, you'd find the user by email first
+    alert('Message sending functionality requires full user lookup implementation.');
+});
+</script>
+{% endblock %}

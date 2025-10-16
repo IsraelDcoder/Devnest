@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - DevNest.ai{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h2 class="card-title">Welcome back, {{ current_user.fullname }}!</h2>
+                    <p class="card-text">Ready to continue your journey as a {{ current_user.role }}?</p>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <span class="badge bg-light text-primary fs-6">
+                                <i class="fas fa-star me-1"></i>{{ current_user.subscription.title() }} Plan
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-project-diagram fa-2x text-primary"></i>
+                    </div>
+                    <h3 class="card-title">{{ total_projects }}</h3>
+                    <p class="card-text">Projects</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-briefcase fa-2x text-success"></i>
+                    </div>
+                    <h3 class="card-title">{{ total_jobs }}</h3>
+                    <p class="card-text">Job Applications</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-book fa-2x text-info"></i>
+                    </div>
+                    <h3 class="card-title">{{ total_study_sessions }}</h3>
+                    <p class="card-text">Study Sessions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-fire fa-2x text-warning"></i>
+                    </div>
+                    <h3 class="card-title">0</h3>
+                    <p class="card-text">XP Points</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('assistant') }}" class="btn btn-outline-primary btn-lg w-100">
+                                <i class="fas fa-robot mb-2"></i><br>
+                                AI Assistant
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('study') }}" class="btn btn-outline-info btn-lg w-100">
+                                <i class="fas fa-book mb-2"></i><br>
+                                Study Assistant
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('jobs') }}" class="btn btn-outline-success btn-lg w-100">
+                                <i class="fas fa-briefcase mb-2"></i><br>
+                                Job Tracker
+                            </a>
+                        </div>
+                        {% if current_user.role == 'developer' %}
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('upload') }}" class="btn btn-outline-warning btn-lg w-100">
+                                <i class="fas fa-upload mb-2"></i><br>
+                                Upload Project
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('marketplace') }}" class="btn btn-outline-warning btn-lg w-100">
+                                <i class="fas fa-store mb-2"></i><br>
+                                Marketplace
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        {% if current_user.role == 'developer' %}
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">Recent Projects</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_projects %}
+                        {% for project in recent_projects %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <strong>{{ project.title }}</strong><br>
+                                <small class="text-muted">{{ project.created_at.strftime('%b %d, %Y') }}</small>
+                            </div>
+                            <span class="badge bg-{{ 'success' if project.is_free else 'primary' }}">
+                                {{ 'Free' if project.is_free else '₦' + project.price|string }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No projects yet. <a href="{{ url_for('upload') }}">Upload your first project</a>!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">Recent Job Applications</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_jobs %}
+                        {% for job in recent_jobs %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <strong>{{ job.title }}</strong><br>
+                                <small class="text-muted">{{ job.company }}</small>
+                            </div>
+                            <span class="badge bg-{{ 'success' if job.status == 'offer' else 'warning' if job.status == 'interview' else 'secondary' }}">
+                                {{ job.status.title() }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No job applications yet. <a href="{{ url_for('jobs') }}">Start tracking your applications</a>!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">Recent Study Sessions</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_study_sessions %}
+                        {% for session in recent_study_sessions %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <strong>{{ session.title }}</strong><br>
+                                <small class="text-muted">{{ session.created_at.strftime('%b %d, %Y') }}</small>
+                            </div>
+                            <span class="badge bg-info">
+                                {{ session.progress }}%
+                            </span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No study sessions yet. <a href="{{ url_for('study') }}">Start your first session</a>!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
